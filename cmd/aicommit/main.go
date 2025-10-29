@@ -186,6 +186,17 @@ func run(inv *serpent.Invocation, opts runOptions) error {
 
 	inv.Stdout.Write([]byte("\n"))
 
+	if opts.confirm {
+		fmt.Fprintf(inv.Stdout, "Commit with this message? [Y/n]: ")
+		var response string
+		fmt.Fscanln(inv.Stdin, &response)
+		response = strings.ToLower(strings.TrimSpace(response))
+		if response != "" && response != "y" && response != "yes" {
+			fmt.Fprintf(inv.Stdout, "Commit cancelled.\n")
+			return nil
+		}
+	}
+
 	cmd.Stderr = os.Stderr
 	cmd.Stdout = os.Stdout
 	cmd.Stdin = os.Stdin
@@ -198,6 +209,7 @@ type runOptions struct {
 	model         string
 	dryRun        bool
 	amend         bool
+	confirm       bool
 	ref           string
 	context       []string
 }
@@ -307,6 +319,13 @@ func main() {
 				FlagShorthand: "a",
 				Description:   "Amend the last commit.",
 				Value:         serpent.BoolOf(&opts.amend),
+			},
+			{
+				Name:          "confirm",
+				Flag:          "confirm",
+				FlagShorthand: "y",
+				Description:   "Ask for confirmation before committing.",
+				Value:         serpent.BoolOf(&opts.confirm),
 			},
 			{
 				Name:          "context",
